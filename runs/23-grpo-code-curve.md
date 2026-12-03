@@ -38,4 +38,25 @@ R1 to R3 are unchanged and still judged only on the 37 more-itertools commits.
 
 ---
 
-**Result.** _(filled in after the run)_
+**Result. Fails all three gates (2026-12-03).** Same conditions: stock and every checkpoint on one server, 6 answers
+per held-out commit (2 greedy, 4 sampled at T=0.6), 37 held-out more-itertools commits.
+
+| Model | Held-out pass rate |
+|---|---|
+| Stock | 59.0% |
+| Step 20 | 58.1% |
+| Step 40 | 60.8% |
+| Step 60 | 58.6% |
+| Step 80 | 59.5% |
+| Step 100 | 58.6% |
+
+| Gate | Result | Pass |
+|---|---|---|
+| R1 | step 100 minus stock: -0.5 points (95% CI -6.3 to +5.4); 9 commits better, 9 worse | no |
+| R2 | rank correlation of pass rate with step: 0.03 | no |
+| R3 | training reward, last 20 steps minus first 20: -0.038 (0.252 to 0.214) | no |
+
+GRPO left the held-out pass rate where it started. Measured under the same conditions, the 20-step pilot's apparent
+drop (62.2% to 55.4%, measured on its own server) also disappears: step 20 here is 58.1% against stock's 59.0%.
+Likely limits: few informative groups per step (1 to 4 of 8 tasks had mixed rewards), 145 training commits, and a
+strong starting model. The out-of-distribution check on 99 commits is reported separately when it finishes.
