@@ -1,0 +1,13 @@
+# The planning gates of gates.toml in the format `dm report` reads. Set before the runs.
+[gates.P1]
+metric = "trigger_f1"          # micro-F1 over (list, flagged condition) pairs
+op = ">="
+threshold = 0.80
+[gates.P2]
+metric = "distractor_named"    # share of lists with a distractor where the model flags one ("false positives")
+op = "<="
+threshold = 0.05
+[gates.P3]
+metric = "unparsable"          # answers with no readable Triggers line
+op = "<="
+threshold = 0.01

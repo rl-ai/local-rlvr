@@ -1,0 +1,34 @@
+# Run 23: GRPO on a codebase environment, held-out pass rate vs RL steps (27B)
+
+_Hypothesis, setup and gates are committed before training resumes._
+
+**Hypothesis.** RLVR with the codebase's own tests as the reward improves a local model on held-out commits, and the
+improvement grows with RL steps. The 20-step pilot (held-out 62.2% -> 55.4% sampled, CIs touching 0) was too short
+to judge: only 1 to 4 of 8 tasks per step had mixed rewards, so each step learned from few examples.
+
+**Setup.**
+- Environment: `dm env` tasks from more-itertools; reward 1 only if every FAIL_TO_PASS test passes and no
+  PASS_TO_PASS test breaks. 145 training commits (before 2026), 37 held-out commits (2026).
+- Policy: stock Qwen3.8-27B + LoRA r16 (q/k/v/o), QLoRA trainer on GPU0, vLLM sampler on GPU1 with the adapter
+  hot-loaded each step. Rollouts use the eval's exact generation (2,048-token reasoning budget, then the answer is
+  forced). 8 tasks x 4 samples per step, temperature 1.0, lr 1e-5, KL beta 0.02.
+- Continues the pilot from its step-20 adapter to step 100 (optimizer state restarts; new batch order).
+- Evaluation, same conditions for every model (Ray, 2026-12-02): stock and the checkpoints at steps 20, 40, 60, 80
+  and 100 are LoRAs on one bf16 base, served together and run concurrently. Greedy: 2 passes on one server;
+  sampled: 4 answers per task at T=0.6 on a second server with the identical configuration.
+- Per model and task: mean reward over its 6 answers. Paired bootstrap 95% CI over the 37 tasks.
+
+**Gates (judged on the step-100 checkpoint, fixed before the run).**
+
+| Gate | Metric | Bar |
+|---|---|---|
+| R1 | Held-out pass rate, step 100 minus stock (6 answers per task) | > 0, CI above 0 |
+| R2 | Trend over checkpoints (stock = step 0, then 20 to 100) | Spearman rank correlation >= 0.6 |
+| R3 | Training reward, mean of steps 81-100 minus mean of steps 1-20 | > 0 (reported) |
+
+**If it passes,** GRPO on the codebase environment is the RLVR result. **If it fails,** report it with the curve;
+no checkpoint other than step 100 is presented as the result.
+
+---
+
+**Result.** _(filled in after the run)_
