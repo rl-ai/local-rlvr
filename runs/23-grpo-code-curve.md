@@ -59,4 +59,18 @@ per held-out commit (2 greedy, 4 sampled at T=0.6), 37 held-out more-itertools c
 GRPO left the held-out pass rate where it started. Measured under the same conditions, the 20-step pilot's apparent
 drop (62.2% to 55.4%, measured on its own server) also disappears: step 20 here is 58.1% against stock's 59.0%.
 Likely limits: few informative groups per step (1 to 4 of 8 tasks had mixed rewards), 145 training commits, and a
-strong starting model. The out-of-distribution check on 99 commits is reported separately when it finishes.
+strong starting model. **Out-of-distribution check (pre-registered, not gated).** Stock vs the step-100 adapter on 99 held-out 2026 commits,
+same server, 6 answers per commit, through `dm env run`. more-itertools is scored on the original 37 held-out commits
+(re-mining with today's `dm env` put 3 extra commits in its test split; they are excluded because they may have been
+in the training set).
+
+| Library | Commits | Stock | Step 100 | Difference (95% CI) |
+|---|---|---|---|---|
+| more-itertools (trained on) | 37 | 59.5% | 59.5% | +0.0 (-3.6 to +3.6) |
+| Python-Markdown | 21 | 35.7% | 34.9% | -0.8 (-7.1 to +5.6) |
+| cachetools | 36 | 35.6% | 34.3% | -1.4 (-6.0 to +2.8) |
+| tomli | 5 | 40.0% | 40.0% | +0.0 |
+| Other three libraries together | 62 | 36.0% | 34.9% | -1.1 (-4.3 to +2.2) |
+| All 99 | 99 | 44.8% | 44.1% | -0.7 (-3.0 to +1.7) |
+
+No change on the trained library and no transfer, in either direction, to libraries the model never trained on.
