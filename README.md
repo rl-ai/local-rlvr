@@ -11,7 +11,7 @@ and the reward is whether that commit's own tests pass, and trains a LoRA adapte
 **Part 1: setup and pass criteria fixed; results pending.** The gates below were committed before the main run.
 Part 2 will report all three, pass or fail, and this README will be updated with the results at the v0.2 release.
 
-Write-up: [Substack link]
+Write-up: https://rlailabs.substack.com/
 
 ## How the reward works
 
