@@ -29,6 +29,13 @@ to judge: only 1 to 4 of 8 tasks per step had mixed rewards, so each step learne
 **If it passes,** GRPO on the codebase environment is the RLVR result. **If it fails,** report it with the curve;
 no checkpoint other than step 100 is presented as the result.
 
+**Added before results (2026-12-03, 06:30 UTC): out-of-distribution check, reported, not gated.** Stock and the
+step-100 adapter are also scored on 99 held-out 2026 commits across four libraries: the 37 from more-itertools plus
+62 from three libraries the model never trained on (Python-Markdown 21, cachetools 36, tomli 5), all built with
+`dm env from-git` and all sound (real change 1, empty edit 0). Same conditions: one server, both models at once,
+2 greedy + 4 sampled answers per commit, run through `dm env run`. Reported per library with paired bootstrap 95% CIs.
+R1 to R3 are unchanged and still judged only on the 37 more-itertools commits.
+
 ---
 
 **Result.** _(filled in after the run)_
