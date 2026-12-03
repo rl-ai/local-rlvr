@@ -63,4 +63,4 @@ test.
 - `runs/`: one run card per experiment, gates written before the run; stopped and failed runs included.
 - `gates/gates-dm.toml`: the capability-gate thresholds.
 
-The code is private for now. Questions: [contact].
+The code is private for now. Questions: ray@rlai.io
