@@ -84,7 +84,7 @@ test.
 - `train/`: the GRPO trainers for runs 23-25 (`grpo_code.py`, `grpo24.py`, `grpo25.py`), their launchers, the
   difficulty filter and diagnostics, and run 26's multi-GPU LoRA SFT trainer (`sft26.py`) and data builder
   (`build26.py`). They assume vLLM servers with runtime LoRA loading and read an API key from `RLVR_KEY_FILE`.
-- Tests: `python -m unittest dm.tests.test_env dm.tests.test_client`.
+- Tests: `python -m unittest dm.tests.test_env dm.tests.test_client` (run by CI on every pull request).
 
 ## Layout
 
