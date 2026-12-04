@@ -54,7 +54,7 @@ Part 2 reports all three, with the full curve, whichever way they come out. No c
 ## Links
 
 - Part 1 (setup and pass criteria): https://rlailabs.substack.com/p/turning-a-codebase-into-a-verifiable
-- Public repo (method, run cards, gates; code private): https://github.com/rl-ai/local-rlvr (tag v0.1)
+- Public repo (method, run cards, gates, environment and training code): https://github.com/rl-ai/local-rlvr (tag v0.1)
 
 Each experiment has a run card in `runs/` with its pass/fail gates, written before the first scored call. Failed runs are kept.
 

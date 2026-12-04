@@ -2,14 +2,23 @@
 
 Can data that has already been verified, such as a codebase's test suite or a knowledge base's approved answers,
 serve directly as the reward for reinforcement learning with verifiable rewards (RLVR), with the whole loop running
-on one local machine and an open-weight model? This repository holds the method, the run cards and the pass criteria.
+on local hardware and open-weight models? This repository holds the environment code, the training scripts, the
+run cards and the pass criteria.
 The first experiment builds an RLVR environment from a Python library's commit history, where each task is a commit
 and the reward is whether that commit's own tests pass, and trains a LoRA adapter on a stock Qwen3.8-27B with GRPO.
 
 ## Status
 
-**Part 1: setup and pass criteria fixed; results pending.** The gates below were committed before the main run.
-Part 2 will report all three, pass or fail, and this README will be updated with the results at the v0.2 release.
+**Runs 23 and 24 are done and did not beat the base model; run 25 is training; run 26 is planned.** Every run's
+gates were committed before its results.
+
+| Run | What | Result |
+|---|---|---|
+| 23 | GRPO, Qwen3.8-27B, more-itertools, 100 steps | Fails all three gates: held-out -0.5 points (95% CI -6.3 to +5.4) |
+| 24 | GRPO with a difficulty filter (tasks the base model solves 1-7 of 8), four libraries | Signal restored (81 of 100 steps), held-out flat: -1.0 points on 99 commits (95% CI -3.7 to +1.5) |
+| 24b | What run 24's update changed | Too small to fit even the training tasks (+2.1 points, CI -2.5 to +6.6) |
+| 25 | GRPO on Qwen4-35B-A3B, wider adapter, longer reasoning budget | Training; result pending |
+| 26 | Distillation: Kimi K3.1 and DeepSeek V4.1 teaching Qwen4 and Nemotron, alone and pooled; multi-GPU training | Planned; result pending |
 
 Write-up (Part 1): https://rlailabs.substack.com/p/turning-a-codebase-into-a-verifiable
 
@@ -50,7 +59,15 @@ of the difference reaching zero.
 
 ## Results
 
-_Pending. Replaced at v0.2 with the full curve and all three gates, pass or fail._
+Run 23 (37 held-out more-itertools commits, 6 answers each, same server for every model):
+
+| Gate | Result | Pass |
+|---|---|---|
+| R1 | step 100 minus stock: -0.5 points (95% CI -6.3 to +5.4); 9 commits better, 9 worse | no |
+| R2 | rank correlation of pass rate with step: 0.03 | no |
+| R3 | training reward, last 20 steps minus first 20: -0.038 | no |
+
+Later runs, their gates and results are in `runs/`.
 
 ## Limits
 
@@ -58,9 +75,21 @@ The reward is only as good as the source's tests: in a codebase with partial cov
 with tests become tasks, and a passing test checks only what it covers. One codebase and 37 held-out commits is a small
 test.
 
+## Code
+
+- `dm/`: the environment. `python -m dm env from-git` mines tasks from a repository's commits, `check` confirms the
+  real change scores 1 and an empty edit 0 on every task, `run` asks any OpenAI-compatible endpoint to solve the tasks
+  and scores the answers, `score` scores answers you already have. Each test suite runs in its own process group with
+  a memory cap (Linux), because model-written code can allocate without bound. Standard library only.
+- `train/`: the GRPO trainers for runs 23-25 (`grpo_code.py`, `grpo24.py`, `grpo25.py`), their launchers, the
+  difficulty filter and diagnostics, and run 26's multi-GPU LoRA SFT trainer (`sft26.py`) and data builder
+  (`build26.py`). They assume vLLM servers with runtime LoRA loading and read an API key from `RLVR_KEY_FILE`.
+- Tests: `python -m unittest dm.tests.test_env dm.tests.test_client`.
+
 ## Layout
 
 - `runs/`: one run card per experiment, gates written before the run; stopped and failed runs included.
 - `gates/gates-dm.toml`: the capability-gate thresholds.
+- `dm/`, `train/`: see Code.
 
-The code is private for now. Questions: ray@rlai.io
+Questions: ray@rlai.io
