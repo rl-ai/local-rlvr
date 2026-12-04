@@ -6,7 +6,7 @@ _Hypothesis, gates and the appendix are committed before the run starts._
 
 **Scope.** This card is cell Q-K of run 26 (runs/26-teacher-student-matrix.md) plus the multi-GPU gates G1–G4; G5–G6 here are that card's G1–G2 for Q-K.
 
-**Why.** Runs 23–25 are single-GPU training (the second GPU only samples). Two gaps from the brief: no multi-GPU training, and no RL gain yet. Scope changed before the run (2026-12-04): multi-GPU on Ariel, with Kimi on Morpheus as the teacher; the two-node version is deferred. Distill-then-RL addresses the second: GRPO only learns from tasks the model sometimes solves, and run 25's filter kept 81 of 189 tasks at ~24% stock pass rate. A warm-start from verified teacher solutions should widen that window for run 26 (GRPO from this checkpoint).
+**Why.** Runs 23–25 are single-GPU training (the second GPU only samples). Two gaps from the brief: no multi-GPU training, and no RL gain yet. Scope changed before the run (2026-12-04): multi-GPU on the training node, with Kimi on the teacher node as the teacher; the two-node version is deferred. Distill-then-RL addresses the second: GRPO only learns from tasks the model sometimes solves, and run 25's filter kept 81 of 189 tasks at ~24% stock pass rate. A warm-start from verified teacher solutions should widen that window for run 26 (GRPO from this checkpoint).
 
 **Setup.**
 - Model: Qwen4-35B-A3B (run 25 base), BF16, LoRA same shape as run 25 (19.2M trainable params); the 20.48B-param PLE n-gram table stays in CPU RAM on each rank (run 25's dispatch patch and hooks).

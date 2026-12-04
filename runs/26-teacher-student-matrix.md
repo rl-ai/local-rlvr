@@ -4,7 +4,7 @@ _Hypothesis, gates and the appendix are committed before the run starts._
 
 **Hypothesis.** Distilling test-verified solutions from two frontier open-weight teachers raises a student's pass rate on hard training tasks without harming held-out commits, pooled teachers beat either teacher alone at the same data size, and the ranking of teacher conditions holds across two student families.
 
-**Why.** The plan (2026-12-04) calls for four trainings: DeepSeek and Kimi teaching Qwen4 together and separately, and the same for a cross-family student. That is six SFT cells. It tests the teacher-to-students architecture (teachers served on Morpheus, students trained on Ariel, only verified data crosses) and gives run 27 (GRPO) a warm-started base.
+**Why.** The plan (2026-12-04) calls for four trainings: DeepSeek and Kimi teaching Qwen4 together and separately, and the same for a cross-family student. That is six SFT cells. It tests the teacher-to-students architecture (teachers served on one node, students trained on another, only verified data crosses) and gives run 27 (GRPO) a warm-started base.
 
 **Cells.**
 

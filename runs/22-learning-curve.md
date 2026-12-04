@@ -6,7 +6,7 @@ _Hypothesis, setup and gates are committed before the run starts._
 accuracy rises with the number of verified examples trained on, without losing out-of-distribution accuracy.
 
 **Setup.**
-- Run 02's recipe unchanged: Qwen3-8B, LoRA r16 on both Max-Qs, lr 1e-4, batch 4 x accum 4 x 2 GPUs (32 rows per
+- Run 02's recipe unchanged: Qwen3-8B, LoRA r16 on both GPUs, lr 1e-4, batch 4 x accum 4 x 2 GPUs (32 rows per
   step), one epoch over `v3b/train.jsonl` (64,000 rows: construction labels, self-trace reasoning targets,
   document-group splits). The only change: a checkpoint every 125 steps (4,000 rows), all kept.
 - Each checkpoint served as a LoRA on the bf16 base with vLLM; the stock model is step 0.
