@@ -127,8 +127,30 @@ class EnvTest(unittest.TestCase):
             self.assertEqual(env.cmd_run(a), 0)
             rows = [json.loads(l) for l in open(out)]
             self.assertEqual([r["reward"] for r in rows], [1, 1])
+            # each answer was saved as it arrived; a rerun reuses them and asks the model nothing
+            self.assertEqual(len(open(out + ".partial").read().splitlines()), 2)
+            srv.shutdown()
+            a.url = "http://127.0.0.1:9"  # nothing listens: any call would error and score 0
+            self.assertEqual(env.cmd_run(a), 0)
+            self.assertEqual([json.loads(l)["reward"] for l in open(out)], [1, 1])
         finally:
             srv.shutdown()
+
+
+class SandboxEnvTest(unittest.TestCase):
+    def test_suite_does_not_see_secrets(self):
+        d = tempfile.mkdtemp()
+        try:
+            with open(os.path.join(d, "test_leak.py"), "w") as f:
+                f.write("import os, unittest\n\n\nclass T(unittest.TestCase):\n"
+                        "    def test_no_key(self):\n        self.assertNotIn('DM_API_KEY', os.environ)\n"
+                        "    def test_home_is_task(self):\n        self.assertEqual(os.path.realpath(os.environ['HOME']), os.path.realpath(os.getcwd()))\n")
+            os.environ["DM_API_KEY"] = "secret-for-test"
+            res = env.run_tests(d, timeout=60)
+        finally:
+            os.environ.pop("DM_API_KEY", None)
+            shutil.rmtree(d, ignore_errors=True)
+        self.assertEqual(sorted(res.values()), ["ok", "ok"])
 
 
 @unittest.skipUnless(shutil.which("git") and shutil.which("tar"), "needs git and tar")
@@ -149,6 +171,32 @@ class SrcLayoutTest(unittest.TestCase):
             self.assertEqual(env.verify(repo, tasks[0], edits=[])["reward"], 0)
         finally:
             shutil.rmtree(repo, ignore_errors=True); shutil.rmtree(out, ignore_errors=True)
+
+
+class NestedTestsLayoutTest(unittest.TestCase):
+    def test_tests_inside_the_package_are_not_code(self):
+        """pyflakes/test, simplejson/tests: the task's code files and diff leave the tests out, and a tests-only
+        commit is not a candidate."""
+        repo = tempfile.mkdtemp()
+        try:
+            _git(repo, "init", "-q")
+            for p, t in [("pkg/__init__.py", ""), ("pkg/mod.py", MOD_V1), ("pkg/test/__init__.py", ""),
+                         ("pkg/test/test_mod.py", TEST_V1)]:
+                _write(repo, p, t)
+            _git(repo, "add", "-A"); _git(repo, "commit", "-qm", "add", date="2025-01-01")
+            _write(repo, "pkg/mod.py", MOD_V2); _write(repo, "pkg/test/test_mod.py", TEST_V2)
+            _git(repo, "add", "-A"); _git(repo, "commit", "-qm", "Add mul", date="2026-02-01")
+            _write(repo, "pkg/test/test_mod.py", TEST_V2 + "\n# comment\n")
+            _git(repo, "add", "-A"); _git(repo, "commit", "-qm", "tests only", date="2026-03-01")
+            cand, tasks = env.mine(repo, "pkg", "pkg/test", workers=1, timeout=60)
+            self.assertNotIn("tests only", [c["subject"] for c in cand])
+            self.assertEqual(len(tasks), 1)
+            self.assertEqual(tasks[0]["files"], ["pkg/mod.py"])
+            self.assertNotIn("pkg/test/", tasks[0]["gold_diff"])
+            self.assertEqual(env.verify(repo, tasks[0], gold=True)["reward"], 1)
+            self.assertEqual(env.verify(repo, tasks[0], edits=[])["reward"], 0)
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
 
 
 if __name__ == "__main__":
