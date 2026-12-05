@@ -70,14 +70,20 @@ def _extract(repo, rev, path, dest):
         return p.wait() == 0 and t.returncode == 0
 
 
+SAFE_ENV = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "TMPDIR")
+
+
 def run_tests(d, timeout=300, lib=None):
     """Run `python -m unittest -v` in d; {test id: status} or None on timeout.
 
     For a src-style layout (`lib` such as "src/mypkg"), the folder holding the package goes on the import path."""
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    # The suite runs model-written code: give it an allowlisted environment, never the caller's (which can hold an
+    # API key as DM_API_KEY during teacher runs and evals). HOME is the throwaway task folder.
+    env = {k: os.environ[k] for k in SAFE_ENV if k in os.environ}
+    env.update({"PYTHONDONTWRITEBYTECODE": "1", "HOME": d})
     parent = os.path.dirname(lib.rstrip("/")) if lib else ""
     if parent:
-        env["PYTHONPATH"] = os.pathsep.join(p for p in (os.path.join(d, parent), env.get("PYTHONPATH", "")) if p)
+        env["PYTHONPATH"] = os.path.join(d, parent)
     # A model's edit can make a test allocate without bound. Cap each suite's address space and run it in its own
     # process group, so a timeout or a crashed caller cannot leave it running (run 25 lost its trainer to a 101 GB
     # orphaned suite, 2026-12-04). Hitting the cap fails the test, which is the right reward.
@@ -125,8 +131,9 @@ def _mine_one(job):
     ok_post = sum(1 for v in post.values() if v == "ok")
     if len(f2p) > MAX_F2P_SHARE * ok_post:
         return None  # most of the suite flips: the parent state broke wholesale (crash or hang), not a targeted change
-    diff = _sh(["git", "diff", sha + "^", sha, "--", lib], repo).stdout
-    files = _sh(["git", "diff", "--name-only", sha + "^", sha, "--", lib], repo).stdout.split()
+    code = ["--", lib, f":(exclude){tests.rstrip('/')}"]   # the library's code only, even when its tests sit inside it
+    diff = _sh(["git", "diff", sha + "^", sha] + code, repo).stdout
+    files = _sh(["git", "diff", "--name-only", sha + "^", sha] + code, repo).stdout.split()
     body = _sh(["git", "log", "-1", "--format=%b", sha], repo).stdout
     body = "\n".join(l for l in body.splitlines()
                      if not l.lower().startswith(("co-authored-by", "signed-off-by")))
@@ -149,7 +156,8 @@ def candidates(repo, lib, tests, since=None):
             cur["files"].append(l.strip())
     return [c for c in commits
             if any(f.startswith(tests.rstrip("/") + "/") for f in c["files"])
-            and any(f.startswith(lib.rstrip("/") + "/") and f.endswith(".py") for f in c["files"])]
+            and any(f.startswith(lib.rstrip("/") + "/") and f.endswith(".py")
+                    and not f.startswith(tests.rstrip("/") + "/") for f in c["files"])]   # tests may sit inside lib
 
 
 def mine(repo, lib, tests, since=None, holdout_from=None, workers=4, timeout=300):
@@ -200,7 +208,7 @@ def context_for(repo, task):
     return "\n\n".join(parts)
 
 
-def messages(repo, task, name=None):
+def messages(repo, task, name=None, note=None):
     py = [f for f in task["files"] if f.endswith(".py")] or [task["lib"] + "/__init__.py"]
     system = (f"You are a software engineer working in the {name or os.path.basename(os.path.abspath(repo))} "
               "repository (Python). Make the change the task asks for, following the repository's existing style. "
@@ -209,6 +217,8 @@ def messages(repo, task, name=None):
               "Put the file path alone on the line before each block. The SEARCH text must match the current file "
               "exactly (including indentation) and appear once; keep it short (a few lines). To add new code, "
               "SEARCH for a nearby existing line and repeat it in the replacement with your code added.")
+    if note:
+        system += " " + note
     text = task["subject"] + ("\n\n" + task["body"] if task.get("body") else "")
     names = "\n".join("- " + t.split(".", 2)[-1] for t in task["FAIL_TO_PASS"][:20])
     user = (f"Task (from the commit history):\n{text}\n\n"
@@ -343,16 +353,38 @@ def cmd_run(a):
     def ask(job):
         t, k = job
         try:
-            r = client.call(a.url, a.model, messages(a.repo, t, a.name), a.budget, a.answer_tokens, key,
-                            temperature=a.temperature)
+            r = client.call(a.url, a.model, messages(a.repo, t, a.name, getattr(a, "system_note", None)), a.budget, a.answer_tokens, key,
+                            temperature=a.temperature, timeout=getattr(a, "request_timeout", 1800))
             return {"sha": t["sha"], "sample": k, "text": r["text"], "forced": r["forced"],
                     "completion_tokens": r["completion_tokens"], "error": None}
         except Exception as e:  # noqa: BLE001 - recorded per answer, scored 0
             return {"sha": t["sha"], "sample": k, "text": "", "forced": False, "completion_tokens": 0,
                     "error": type(e).__name__}
 
+    # Each answer is appended to <out>.partial as it arrives, and a rerun skips answers already there, so a long run
+    # (a slow teacher can take days) that is stopped or crashes keeps its work. Answers that errored are retried.
+    import threading
+    partial, lock, done = a.out + ".partial", threading.Lock(), {}
+    if os.path.exists(partial):
+        for line in open(partial):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if not r.get("error"):
+                done[(r["sha"], r["sample"])] = r
+
+    def ask_and_keep(job):
+        t, k = job
+        if (t["sha"], k) in done:
+            return done[(t["sha"], k)]
+        r = ask(job)
+        with lock, open(partial, "a") as f:
+            f.write(json.dumps(r) + "\n")
+        return r
+
     with ThreadPoolExecutor(max(1, a.workers)) as ex:
-        answers = list(ex.map(ask, [(t, k) for t in tasks for k in range(a.samples)]))
+        answers = list(ex.map(ask_and_keep, [(t, k) for t in tasks for k in range(a.samples)]))
     rows = _score_rows(a, tasks, answers)
     _write(a.out, rows)
     print(f"{a.model}: {_summary(rows)}; forced {sum(r.get('forced', False) for r in rows)}, "
@@ -397,6 +429,9 @@ def register(subparsers):
     r.add_argument("--samples", type=int, default=1); r.add_argument("--temperature", type=float, default=0.0)
     r.add_argument("--budget", type=int, default=2048, help="reasoning token budget before the answer is forced")
     r.add_argument("--answer-tokens", type=int, default=4096)
+    r.add_argument("--system-note", help="sentence appended to the system prompt (e.g. telling an agent-trained teacher it has no tools)")
+    r.add_argument("--request-timeout", type=int, default=1800,
+                   help="seconds to wait for one model request (raise it for slow CPU-offloaded teachers)")
     r.add_argument("--api-key-env", default="DM_API_KEY")
     r.set_defaults(func=cmd_run)
 

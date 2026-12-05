@@ -61,6 +61,19 @@ commits.
   rewrote only the target function, failing correct answers; it now always keeps the prompt (before the fix: step 200
   -0.6, step 100 -2.4). Scripts: `train/score25.py`, `train/score_general.py`.
 
+**By difficulty.** Each held-out commit is rated by a different model, run 24's stock Qwen3.8-27B (6 answers per
+commit), so the rating does not depend on the model being compared. Gains per band (step 200 minus stock, 95% CI):
+
+| Band (27B solves) | Commits | Stock | Step 200 minus stock |
+|---|---|---|---|
+| Easy (5-6 of 6) | 35 | 81.9% | +1.0 (-5.2 to +7.1) |
+| Medium (3-4 of 6) | 10 | 46.7% | +10.0 (+0.0 to +21.7) |
+| Hard (1-2 of 6) | 20 | 17.5% | +5.8 (-3.3 to +15.8) |
+| Unsolved (0 of 6) | 34 | 2.9% | +3.9 (+0.5 to +7.8) |
+
+The gain is not confined to easy commits: it is largest in the medium band and significant on commits the 27B never
+solves. Bands are reported, not gated; with 10-35 commits each, their intervals are wide.
+
 **Power check (rule fixed before any extra answer).** The Q1 margin is small, so held-out sampling continues until the
 answer is clear. Measure: pass rate over answers sampled at T=1.0, model minus stock, paired over the 99 commits. Up to
 4 looks; each adds 4 answers per commit for stock and every still-open model. A comparison stops when its 98.75% CI
@@ -81,10 +94,16 @@ drop, and whether to resume an existing training or start a new one.
 - **Open:** the held-out gain on sampled answers (power check above), and whether more steps keep helping.
 - **Weakness for next run:** the held-out gain sits mostly in more-itertools (+5.4 points); the other three libraries
   move 0 to +3.7. Next run's target is held-out gains spread across libraries.
+- **Measurement from here on:** every benchmark reports pass/fail against its bar plus difficulty bands rated in
+  advance by other models. Saturated benchmarks (HumanEval at 96%) get a floor, not a training share.
+- **Next run's mix:** training shares are fixed per area so one result cannot swing the whole run: 50% this run's task
+  pool, 30% new libraries, 20% general coding, with a fifth of all tasks hard (the start checkpoint solves at most 1 of
+  8). Shares move by at most 10 points between runs.
 - **Planned changes:**
   1. Resume: continue this adapter to step 400 with the same settings (running), then the same eval at steps 300 and
      400 and the power check.
-  2. Wider task pool: mine commit tasks from more permissively licensed Python libraries, so no single library dominates
-     the training signal; held-out stays date-split.
+  2. Wider task pool: commit tasks from five more permissively licensed libraries (pyflakes, pyasn1, idna, mistune,
+     simplejson; MIT and BSD) are mined: 203 tasks, all sound, 96 for training and 107 held out (2026 commits). The
+     miner now leaves a library's tests out of a task's code when they sit inside the package (`dm/env.py`).
   3. Stronger guards: HumanEval is at its ceiling (96%) and scored from one greedy answer, so it cannot show small
      regressions. Add stricter-test versions of HumanEval and MBPP, and report several samples per problem.
