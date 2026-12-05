@@ -9,7 +9,7 @@ and the reward is whether that commit's own tests pass, and trains a LoRA adapte
 
 ## Status
 
-**Runs 23 and 24 did not beat the base model; run 25 did (held-out +3.9 points, 95% CI +0.5 to +7.4); run 26 is under way.** Every run's
+**Runs 23 and 24 did not beat the base model; run 25 did (held-out +3.9 points, 95% CI +0.5 to +7.4); runs 26-28 are under way.** Every run's
 gates were committed before its results.
 
 | Run | What | Result |
@@ -18,9 +18,15 @@ gates were committed before its results.
 | 24 | GRPO with a difficulty filter (tasks the base model solves 1-7 of 8), four libraries | Signal restored (81 of 100 steps), held-out flat: -1.0 points on 99 commits (95% CI -3.7 to +1.5) |
 | 24b | What run 24's update changed | Too small to fit even the training tasks (+2.1 points, CI -2.5 to +6.6) |
 | 25 | GRPO on Qwen4-35B-A3B, wider adapter, longer reasoning budget | Passes all three gates: held-out +3.9 points (95% CI +0.5 to +7.4), training tasks +9.7, HumanEval +0.0; power check and steps 201-400 under way |
-| 26 | Distillation: Kimi K3.1 and DeepSeek V4.1 teaching Qwen4 and Nemotron, alone and pooled; multi-GPU training | Planned; result pending |
+| 26 | Distillation: Kimi K3.1 and DeepSeek V4.1 teaching Qwen4, alone and pooled; multi-GPU training | Multi-GPU trainer passes its 4 gates (1.84x on 2 GPUs). First cell (DeepSeek, answers only) fails: held-out +0.3. Re-running with teacher reasoning kept |
+| 27 | GRPO from run 25 on a fixed training mix: 50% current tasks, 30% five new libraries, 20% general coding | Planned: fail-fast stages, powered for +3 points |
+| 28 | Multi-step maintenance: merged multi-commit pull requests as agent tasks | Planned: building the environment |
 
-Write-up (Part 1): https://rlailabs.substack.com/p/turning-a-codebase-into-a-verifiable
+Write-ups:
+- Part 1, turning a codebase into a verifiable environment: https://rlailabs.substack.com/p/turning-a-codebase-into-a-verifiable
+- Update 2, run 25 beats the base model on held-out code: https://rlailabs.substack.com/p/update-local-rl-beats-the-base-model
+
+By Ray Canivel (ray@rlai.io). All posts: https://rlailabs.substack.com
 
 ## How the reward works
 
