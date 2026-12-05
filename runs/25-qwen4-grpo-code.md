@@ -16,8 +16,8 @@ tasks stops the run.
 
 **Step 2 (training).** LoRA r16 (alpha 32) on q/k/v/o, linear-attention in_proj_qkv/in_proj_z/out_proj and the
 shared expert's gate/up/down in all 40 layers; lr 5e-5; KL 0.02 (k3); 8 tasks x 4 answers per step at T=1.0;
-reasoning budget 4,096 tokens, then a forced answer (2,048 tokens). 200 steps, 30-hour cap. Trainer on one RTX Pro
-6000, BF16 vLLM sampler on the other with the adapter hot-loaded every step.
+reasoning budget 4,096 tokens, then a forced answer (2,048 tokens). 200 steps, 30-hour cap. Trainer on one GPU, BF16 vLLM sampler
+on the other with the adapter hot-loaded every step.
 
 **Evaluation (same conditions).** Stock, step 100 and step 200 served as LoRAs on one BF16 base per GPU. Held-out:
 all 99 commits from the four libraries (more-itertools restricted to the original 37), 2 greedy + 4 sampled

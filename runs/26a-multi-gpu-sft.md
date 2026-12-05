@@ -11,9 +11,9 @@ _Hypothesis, gates and the appendix are committed before the run starts._
 **Setup.**
 - Model: Qwen4-35B-A3B (run 25 base), BF16, LoRA same shape as run 25 (19.2M trainable params); the 20.48B-param PLE n-gram table stays in CPU RAM on each rank (run 25's dispatch patch and hooks).
 - Data: Kimi teacher run of 2026-12-04 (93 training tasks the stock 27B never solved, 4 answers each at T=1.0). Keep only answers the commit's own tests pass (reward 1); dedupe; at most 2 per task. Training split only; the 99 held-out commits are never in the data.
-- Ranks: rank 0 = GPU0, rank 1 = GPU1 (96 GB each), one node, PCIe between them (no NVLink). Teacher: the Kimi K3.1 servers on the teacher node stay up; no teacher-node GPU trains.
+- Ranks: rank 0 = GPU0, rank 1 = GPU1, one node. Teacher: the Kimi K3.1 servers on the teacher node stay up; no teacher-node GPU trains.
 - PLE table: one copy shared by both ranks, memory-mapped from the checkpoint (page cache), not two private 41 GB copies; host RAM is limited and two RAM-mode servers have hung the node before.
-- Method: DDP over the LoRA parameters only (base weights frozen and replicated). Gradient all-reduce per step is ~38 MB in BF16 over PCIe. torchrun, NCCL; checkpoints every 25 steps.
+- Method: DDP over the LoRA parameters only (base weights frozen and replicated). Gradient all-reduce per step is ~38 MB in BF16. torchrun, NCCL; checkpoints every 25 steps.
 - Baselines: the same job on one GPU (GPU0), same per-rank micro-batch, same seed, for the scaling and loss-equivalence gates.
 - Window: after both teacher runs finish (training data) and run 25 is done. GLM stopped for the window, as for every run on the training node.
 - Eval: the run 25 eval harness, same conditions (one server, same sampling, 2 greedy + 4 sampled per task, paired bootstrap CI over tasks), stock vs 26a checkpoint.
