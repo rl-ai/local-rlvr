@@ -48,7 +48,7 @@ Part 2 reports all three, with the full curve, whichever way they come out. No c
 ## Requirements
 
 - Evaluation: a single 32 GB GPU (Qwen 27B, NVFP4) and Python 3.
-- Post-training: these runs used 2× 96 GB GPUs; the 27B needed QLoRA to fit.
+- Post-training: these runs used two GPUs; the 27B needed QLoRA to fit.
 - Data: only public or generated data was used.
 
 ## Links
