@@ -9,7 +9,7 @@ and the reward is whether that commit's own tests pass, and trains a LoRA adapte
 
 ## Status
 
-**Runs 23 and 24 are done and did not beat the base model; run 25 is training; run 26 is planned.** Every run's
+**Runs 23 and 24 did not beat the base model; run 25 did (held-out +3.9 points, 95% CI +0.5 to +7.4); run 26 is under way.** Every run's
 gates were committed before its results.
 
 | Run | What | Result |
@@ -17,7 +17,7 @@ gates were committed before its results.
 | 23 | GRPO, Qwen3.8-27B, more-itertools, 100 steps | Fails all three gates: held-out -0.5 points (95% CI -6.3 to +5.4) |
 | 24 | GRPO with a difficulty filter (tasks the base model solves 1-7 of 8), four libraries | Signal restored (81 of 100 steps), held-out flat: -1.0 points on 99 commits (95% CI -3.7 to +1.5) |
 | 24b | What run 24's update changed | Too small to fit even the training tasks (+2.1 points, CI -2.5 to +6.6) |
-| 25 | GRPO on Qwen4-35B-A3B, wider adapter, longer reasoning budget | Training; result pending |
+| 25 | GRPO on Qwen4-35B-A3B, wider adapter, longer reasoning budget | Passes all three gates: held-out +3.9 points (95% CI +0.5 to +7.4), training tasks +9.7, HumanEval +0.0; power check and steps 201-400 under way |
 | 26 | Distillation: Kimi K3.1 and DeepSeek V4.1 teaching Qwen4 and Nemotron, alone and pooled; multi-GPU training | Planned; result pending |
 
 Write-up (Part 1): https://rlailabs.substack.com/p/turning-a-codebase-into-a-verifiable
