@@ -20,7 +20,7 @@ gates were committed before its results.
 | 25 | GRPO on Qwen4-35B-A3B, wider adapter, longer reasoning budget | Passes all three gates: held-out +3.9 points (95% CI +0.5 to +7.4), training tasks +9.7, HumanEval +0.0; power check and steps 201-400 under way |
 | 26 | Distillation: Kimi K3.1 and DeepSeek V4.1 teaching Qwen4, alone and pooled; multi-GPU training | Multi-GPU trainer passes its 4 gates (1.84x on 2 GPUs). First cell (DeepSeek, answers only) fails: held-out +0.3. Re-running with teacher reasoning kept |
 | 27 | GRPO from run 25 on a fixed training mix: 50% current tasks, 30% five new libraries, 20% general coding | Planned: fail-fast stages, powered for +3 points |
-| 28 | Multi-step maintenance: merged multi-commit pull requests as agent tasks | Planned: building the environment |
+| 28 | Multi-step maintenance tasks for agents | Planned: building the environment |
 
 Write-ups:
 - Part 1, turning a codebase into a verifiable environment: https://rlailabs.substack.com/p/turning-a-codebase-into-a-verifiable
