@@ -78,26 +78,28 @@ Others have reported similar effects. Hugging Face found the same model getting 
 
 Every setup we ran, on the same 26 tasks x 2 attempts. Solved tasks per GPU-hour and energy depend on the GPU, so compare them only between rows on the same GPU.
 
-| Model | Build | Engine | GPU | Solved (of 52) | 95% CI | Size on disk (GB) | Solved / GPU-hour | GPU energy per solved task (Wh) |
-|---|---|---|---|---|---|---|---|---|
-| Qwen4-35B-A3B | BF16 | vLLM | Pro 6000 WS | 24 (46%) | 29-64% | 113.6 | 28 | 13.5 |
-| Qwen4-35B-A3B | NVFP4 experts (ours) | vLLM | Pro 6000 WS | 30 (59%) | 42-75% | 67.3 | 34 | 10.8 |
-| Qwen4-35B-A3B | BF16 GGUF | llama.cpp | Pro 6000 WS | 12 (23%) | 10-38% | 112.8 | 7 | 53.9 |
-| Qwen4-35B-A3B | Q8_0 | llama.cpp | Pro 6000 WS | 11 (21%) | 10-35% | 60.0 | 9 | 38.4 |
-| Qwen4-35B-A3B | UD-Q6_K_XL | llama.cpp | Pro 6000 WS | 6 (12%) | 2-23% | 52.2 | 5 | 71.1 |
-| Qwen4-35B-A3B | UD-Q5_K_XL | llama.cpp | Pro 6000 WS | 8 (15%) | 6-27% | 43.2 | 8 | 44.6 |
-| Qwen4-35B-A3B | UD-Q4_K_XL | llama.cpp | Pro 5000 | 16 (31%) | 17-46% | 36.2 | 13 | 19.0 |
-| Qwen4-35B-A3B | UD-Q3_K_XL | llama.cpp | Pro 5000 | 10 (19%) | 8-33% | 30.9 | 7 | 33.2 |
-| Qwen4-35B-A3B | UD-Q2_K_XL | llama.cpp | Pro 5000 | 8 (15%) | 8-25% | 27.7 | 6 | 45.6 |
-| Qwen4-35B-A3B | UD-IQ1_M | llama.cpp | Pro 5000 | 10 (19%) | 8-33% | 22.3 | 6 | 39.8 |
-| Qwen3.8-Flash-Next | FP4-Local (NVIDIA) | vLLM | Pro 6000 WS | 32 (62%) | 46-77% | 102.3 | 32 | 12.1 |
-| Qwen3.8-Flash-Next | Q8_0 | llama.cpp | 2x Pro 6000 Max-Q | 16 (31%) | 15-46% | 188.2 | 3 | 70.2 |
-| Qwen3.8-Flash-Next | UD-Q6_K_XL | llama.cpp | 2x Pro 6000 Max-Q | 20 (38%) | 23-54% | 169.2 | 4 | 52.5 |
-| Qwen3.8-Flash-Next | UD-Q5_K_XL | llama.cpp | 2x Pro 6000 Max-Q | 21 (40%) | 25-56% | — | 4 | 50.8 |
-| Qwen3.8-Flash-Next | UD-Q4_K_XL | llama.cpp | 2x Pro 6000 Max-Q | 20 (38%) | 21-56% | 111.3 | 4 | 49.9 |
-| Qwen3.8-Flash-Next | UD-Q3_K_XL | llama.cpp | Pro 5000 | 20 (38%) | 23-54% | 89.5 | 6 | 43.9 |
-| Qwen3.8-Flash-Next | UD-Q2_K_XL | llama.cpp | Pro 5000 | 21 (40%) | 25-56% | 79.6 | 6 | 37.9 |
-| Qwen3.8-Flash-Next | UD-IQ1_M | llama.cpp | Pro 5000 | 17 (33%) | 17-48% | 68.0 | 6 | 43.9 |
+| Model | Build | Engine | GPU | Solved (of 52) | 95% CI | Size on disk (GB) | Solved / GPU-hour | Generation speed per stream (tok/s) | GPU energy per solved task (Wh) |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B | BF16 | vLLM | Pro 6000 WS | 24 (46%) | 29-64% | 113.6 | 28 | 57.7 | 13.5 |
+| Qwen4-35B-A3B | NVFP4 experts (ours) | vLLM | Pro 6000 WS | 30 (59%) | 42-75% | 67.3 | 34 | 94.8 | 10.8 |
+| Qwen4-35B-A3B | BF16 GGUF | llama.cpp | Pro 6000 WS | 12 (23%) | 10-38% | 112.8 | 7 | 25.9 | 53.9 |
+| Qwen4-35B-A3B | Q8_0 | llama.cpp | Pro 6000 WS | 11 (21%) | 10-35% | 60.0 | 9 | 40.0 | 38.4 |
+| Qwen4-35B-A3B | UD-Q6_K_XL | llama.cpp | Pro 6000 WS | 6 (12%) | 2-23% | 52.2 | 5 | 40.5 | 71.1 |
+| Qwen4-35B-A3B | UD-Q5_K_XL | llama.cpp | Pro 6000 WS | 8 (15%) | 6-27% | 43.2 | 8 | 37.2 | 44.6 |
+| Qwen4-35B-A3B | UD-Q4_K_XL | llama.cpp | Pro 5000 | 16 (31%) | 17-46% | 36.2 | 13 | 35.8 | 19.0 |
+| Qwen4-35B-A3B | UD-Q3_K_XL | llama.cpp | Pro 5000 | 10 (19%) | 8-33% | 30.9 | 7 | 31.7 | 33.2 |
+| Qwen4-35B-A3B | UD-Q2_K_XL | llama.cpp | Pro 5000 | 8 (15%) | 8-25% | 27.7 | 6 | 33.4 | 45.6 |
+| Qwen4-35B-A3B | UD-IQ1_M | llama.cpp | Pro 5000 | 10 (19%) | 8-33% | 22.3 | 6 | 32.1 | 39.8 |
+| Qwen3.8-Flash-Next | FP4-Local (NVIDIA) | vLLM | Pro 6000 WS | 32 (62%) | 46-77% | 102.3 | 32 | 49.0 | 12.1 |
+| Qwen3.8-Flash-Next | Q8_0 | llama.cpp | 2x Pro 6000 Max-Q | 16 (31%) | 15-46% | 188.2 | 3 | 17.9 | 70.2 |
+| Qwen3.8-Flash-Next | UD-Q6_K_XL | llama.cpp | 2x Pro 6000 Max-Q | 20 (38%) | 23-54% | 169.2 | 4 | 18.9 | 52.5 |
+| Qwen3.8-Flash-Next | UD-Q5_K_XL | llama.cpp | 2x Pro 6000 Max-Q | 21 (40%) | 25-56% | — | 4 | 18.4 | 50.8 |
+| Qwen3.8-Flash-Next | UD-Q4_K_XL | llama.cpp | 2x Pro 6000 Max-Q | 20 (38%) | 21-56% | 111.3 | 4 | 19.6 | 49.9 |
+| Qwen3.8-Flash-Next | UD-Q3_K_XL | llama.cpp | Pro 5000 | 20 (38%) | 23-54% | 89.5 | 6 | 16.4 | 43.9 |
+| Qwen3.8-Flash-Next | UD-Q2_K_XL | llama.cpp | Pro 5000 | 21 (40%) | 25-56% | 79.6 | 6 | 15.7 | 37.9 |
+| Qwen3.8-Flash-Next | UD-IQ1_M | llama.cpp | Pro 5000 | 17 (33%) | 17-48% | 68.0 | 6 | 17.4 | 43.9 |
+
+Generation speed is output tokens per second within a single request, averaged over model turns longer than 50 tokens. On the same GPU, our NVFP4 build generates about 1.65x faster than stock BF16 (95 vs 58 tok/s). `rung_stats.py` computes the solve rate, its 95% bootstrap CI over tasks, and GPU energy per solved task from a run's episode files.
 
 ### What did not explain the gap
 
