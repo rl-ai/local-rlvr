@@ -133,4 +133,4 @@ The root cause is not yet identified. After these five checks came up empty, we 
 
 **What if I have to use llama.cpp?** Pass Qwen's official template with `--chat-template-file` and set `--reasoning-budget-message`. Qwen4 will finish its work, but expect the score to stay below vLLM.
 
-*Intermediate results. Write-up: [SUBSTACK_URL]. Data and chart script: [`quant-ladder-01/`](quant-ladder-01/) (`ladder.json`, `solved-per-gpu-hour.jsonl`, `make_charts.py`).*
+*Intermediate results. Write-up: [Substack](https://rlailabs.substack.com/p/quant-ladder-results-qwen4-35b-a3b). Data and chart script: [`quant-ladder-01/`](quant-ladder-01/) (`ladder.json`, `solved-per-gpu-hour.jsonl`, `make_charts.py`).*
