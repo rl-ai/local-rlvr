@@ -25,7 +25,7 @@ gates were committed before its results.
 Write-ups:
 - Part 1, turning a codebase into a verifiable environment: https://rlailabs.substack.com/p/turning-a-codebase-into-a-verifiable
 - Update 2, run 25 beats the base model on held-out code: https://rlailabs.substack.com/p/update-local-rl-beats-the-base-model
-- Quant ladder results, Qwen4-35B-A3B on vLLM vs llama.cpp: [SUBSTACK_URL] (run card: [runs/quant-ladder-01.md](runs/quant-ladder-01.md))
+- Quant ladder results, Qwen4-35B-A3B on vLLM vs llama.cpp: [Substack](https://rlailabs.substack.com/p/quant-ladder-results-qwen4-35b-a3b) (run card: [runs/quant-ladder-01.md](runs/quant-ladder-01.md))
 
 By Ray Canivel (ray@rlai.io). All posts: https://rlailabs.substack.com
 
